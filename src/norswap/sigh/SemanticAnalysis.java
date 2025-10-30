@@ -134,7 +134,8 @@ public final class SemanticAnalysis
         walker.register(FieldDeclarationNode.class,     PRE_VISIT,  analysis::fieldDecl);
         walker.register(ParameterNode.class,            PRE_VISIT,  analysis::parameter);
         walker.register(FunDeclarationNode.class,       PRE_VISIT,  analysis::funDecl);
-        walker.register(StructDeclarationNode.class,    PRE_VISIT,  analysis::structDecl);
+    walker.register(StructDeclarationNode.class,    PRE_VISIT,  analysis::structDecl);
+    walker.register(EnumDeclarationNode.class,      PRE_VISIT,  analysis::enumDecl);
 
         walker.register(RootNode.class,                 POST_VISIT, analysis::popScope);
         walker.register(BlockNode.class,                POST_VISIT, analysis::popScope);
@@ -810,6 +811,19 @@ public final class SemanticAnalysis
         scope.declare(node.name, node);
         R.set(node, "type", TypeType.INSTANCE);
         R.set(node, "declared", new StructType(node));
+    }
+
+    private void enumDecl (EnumDeclarationNode node) {
+        scope.declare(node.name, node);
+        R.set(node, "type", TypeType.INSTANCE);
+        EnumType enumType = new EnumType(node);
+        R.set(node, "declared", enumType);
+
+        // Declare each variant in the current scope and set its type to the enum type
+        for (EnumVariantDeclarationNode variant: node.variants) {
+            scope.declare(variant.name, variant);
+            R.set(variant, "type", enumType);
+        }
     }
 
     // endregion
