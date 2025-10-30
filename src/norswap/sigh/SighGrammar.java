@@ -55,6 +55,7 @@ public class SighGrammar extends Grammar
     public rule _var            = reserved("var");
     public rule _fun            = reserved("fun");
     public rule _struct         = reserved("struct");
+    public rule _enum           = reserved("enum");
     public rule _if             = reserved("if");
     public rule _else           = reserved("else");
     public rule _while          = reserved("while");
@@ -209,11 +210,19 @@ public class SighGrammar extends Grammar
     public rule type =
         seq(array_type);
 
+    public rule enum_body =
+        seq(LBRACE, identifier.sep(0, COMMA).as_list(String.class), RBRACE);
+
+    public rule enum_decl =
+        seq(_enum, identifier, enum_body)
+        .push($ -> new EnumDeclarationNode($.span(), $.$[0], $.$[1]));
+
     public rule statement = lazy(() -> choice(
         this.block,
         this.var_decl,
         this.fun_decl,
         this.struct_decl,
+        this.enum_decl,
         this.if_stmt,
         this.while_stmt,
         this.return_stmt,
